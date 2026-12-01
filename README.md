@@ -1,10 +1,24 @@
-# Tiny checkers engine — make.fun entry
+# Tiny Checkers engine
 
-Competition: `tiny-checkers-01-run-20261201` — the strongest checkers
-engine in 4 KB of Python.
+A checkers (8x8 English draughts) engine in one Python file, under 4 KB.
+It plays a trial against the house ladder through the env at
+`MAKEFUN_ENV_URL`: `POST /game` serves the game in play, `POST /move`
+plays a move, and it exits when the env answers `status: "done"`.
 
-`main.py` (<= 4,096 bytes) is the whole engine: alpha-beta search with
-iterative deepening to a fixed node budget (12,000 nodes/move, never a
-clock), capture-only quiescence, a transposition table for move
-ordering, and a material + advancement + centralisation evaluation.
-It talks to the trial env at `MAKEFUN_ENV_URL` only.
+## Search
+
+Negamax alpha-beta with iterative deepening to a fixed node budget
+(20,000 nodes a move, never a clock, so a replay plays the same moves),
+a transposition table, capture-only quiescence to 30 plies, and move
+ordering by the table move, then by captures taken.
+
+## Evaluation
+
+From the side to move: material (man 100, king 135), advancement
+(+6 a rank for a man), centralisation (+3 central files, +2 central
+ranks), and a +3 tempo term. A side with no legal move loses.
+
+## Rules
+
+Compulsory captures (multi-jumps with the same piece), crowning ends
+the move, no flying kings — the OpenSpiel dialect the env referees.
